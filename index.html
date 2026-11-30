@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HANAMAN — Train smarter. Track everything.</title>
+  <meta name="description" content="A minimal workout tracker for serious lifters. Record sets, track PRs, and analyze your progress." />
+
+  <meta name="referrer" content="strict-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: file:; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #0A0A0A;
+      --surface:      #111111;
+      --surface-high: #191919;
+      --surface-top:  #1F1F1F;
+      --text:         #F5F5F5;
+      --text-secondary: rgba(245,245,245,0.55);
+      --text-tertiary:  rgba(245,245,245,0.30);
+      --border:       rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --glow:         rgba(255,255,255,0.04);
+      --radius-sm:    8px;
+      --radius-md:    14px;
+      --radius-lg:    20px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-d1 { transition-delay: 0.08s; }
+    .reveal-d2 { transition-delay: 0.16s; }
+    .reveal-d3 { transition-delay: 0.24s; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 12px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: calc(100% - 32px);
+      max-width: 720px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(17,17,17,0.65);
+      backdrop-filter: blur(24px) saturate(1.4);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* Language selector */
+    .lang-selector { position: relative; display: flex; align-items: center; transform: translateY(1px); }
+
+    .lang-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: color 0.15s;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .lang-btn:hover, .lang-btn.open { color: var(--text); }
+
+    #langLabel { display: inline-block; min-width: 44px; }
+
+    .lang-btn svg.globe {
+      width: 13px; height: 13px;
+      fill: none; stroke: currentColor; stroke-width: 1.3;
+      flex-shrink: 0;
+    }
+
+    .lang-chevron {
+      width: 10px; height: 10px;
+      fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .lang-btn.open .lang-chevron { transform: rotate(180deg); }
+
+    .lang-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 140px;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.3);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+      transform-origin: top right;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+    }
+
+    .lang-dropdown.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .lang-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 16px;
+      background: none;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.1s, color 0.1s;
+    }
+
+    .lang-option:hover { background: var(--surface-top); color: var(--text); }
+    .lang-option.active { color: var(--text); font-weight: 600; }
+
+    .lang-option .check {
+      width: 10px; flex-shrink: 0; opacity: 0; margin-left: auto;
+    }
+    .lang-option.active .check { opacity: 1; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 100px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      margin-bottom: 40px;
+    }
+
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      background: #34C759;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .hero-headline {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.4rem, 5.5vw, 4.6rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
+      color: var(--text);
+      margin-bottom: 24px;
+      text-wrap: balance;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-width: 440px;
+      margin: 0 auto 48px;
+      text-wrap: pretty;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 14px 26px;
+      border-radius: 100px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 4px 24px rgba(255,255,255,0.06);
+    }
+
+    .hero-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.15), 0 8px 32px rgba(255,255,255,0.1);
+    }
+
+    .hero-cta svg {
+      width: 18px; height: 18px;
+      fill: currentColor; flex-shrink: 0;
+    }
+
+    /* ── FEATURES (Bento Grid) ── */
+    #features {
+      padding: 0 24px 120px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .features-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .sec-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+    }
+
+    .sec-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      transition: border-color 0.3s, background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-high);
+    }
+
+    .bento-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .bento-icon {
+      width: 36px; height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .bento-icon svg {
+      width: 18px; height: 18px;
+    }
+
+    .bento-num {
+      position: absolute;
+      top: 20px; right: 24px;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bento-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .bento-tagline {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .bento-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 480px;
+      text-wrap: pretty;
+    }
+
+    /* ── DOWNLOAD CTA ── */
+    #download {
+      padding: 100px 24px 120px;
+      text-align: center;
+      position: relative;
+    }
+
+    #download::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 240px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+    }
+
+    .dl-headline {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      margin-bottom: 20px;
+      text-wrap: balance;
+    }
+
+    .dl-sub {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 44px;
+    }
+
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 16px 30px;
+      border-radius: 100px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 4px 24px rgba(255,255,255,0.06);
+    }
+
+    .dl-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.15), 0 8px 32px rgba(255,255,255,0.1);
+    }
+
+    .dl-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* ── CONTACT ── */
+    .contact-section {
+      padding: 0 24px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 48px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .contact-left h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .contact-left p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      padding: 11px 20px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      white-space: nowrap;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .contact-link:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-high);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-copy {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+
+    .footer-links { display: flex; gap: 24px; list-style: none; }
+
+    .footer-links a {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.15s;
+      padding: 4px 0;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav {
+        width: calc(100% - 24px);
+        top: 8px;
+        padding: 0 18px;
+        height: 46px;
+      }
+      .nav-links { display: none; }
+
+      .hero { padding: 100px 24px 80px; }
+      .hero-badge { margin-bottom: 32px; }
+      .hero-headline { margin-bottom: 18px; }
+      .hero-sub { font-size: 0.95rem; margin-bottom: 36px; }
+      .hero-cta { width: 100%; justify-content: center; padding: 16px 24px; }
+
+      .bento-grid { grid-template-columns: 1fr; }
+      .bento-card { padding: 28px 24px; }
+      .bento-card.wide { grid-column: 1; }
+
+      #features { padding: 0 16px 80px; }
+      #download { padding: 72px 24px 80px; }
+      .dl-btn { width: 100%; justify-content: center; padding: 16px 24px; }
+
+      .contact-section { padding: 0 16px; }
+      .contact-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 32px 24px;
+      }
+      .contact-link { width: 100%; justify-content: center; }
+
+      footer {
+        padding: 32px 24px 40px;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+      }
+      .footer-links { flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV (pill) -->
+  <nav>
+    <a href="#" class="nav-logo">HANAMAN</a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#features" data-i18n="nav_features">Features</a></li>
+        <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="lang-selector" id="langSelector">
+        <button class="lang-btn" id="langBtn" onclick="toggleDropdown()">
+          <svg class="globe" viewBox="0 0 16 16" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="8" r="6.2"/>
+            <ellipse cx="8" cy="8" rx="2.6" ry="6.2"/>
+            <line x1="1.8" y1="8" x2="14.2" y2="8"/>
+            <path d="M2.4 5.4h11.2M2.4 10.6h11.2"/>
+          </svg>
+          <span id="langLabel"></span>
+          <svg class="lang-chevron" viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg>
+        </button>
+        <div class="lang-dropdown" id="langDropdown"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge reveal">
+      <span class="hero-badge-dot"></span>
+      <span data-i18n="hero_label">Available on iOS</span>
+    </div>
+    <h1 class="hero-headline reveal reveal-d1" data-i18n="hero_headline">Train smarter.<br>Track everything.</h1>
+    <p class="hero-sub reveal reveal-d2" data-i18n="hero_sub">A minimal workout tracker built for serious lifters. Record every set, track your PRs, and analyze your progress.</p>
+    <a href="https://apps.apple.com/app/id0000000000" class="hero-cta reveal reveal-d3" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <span data-i18n="hero_cta">Download on the App Store</span>
+    </a>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="features-header reveal">
+      <span class="sec-eyebrow" data-i18n="features_label">Features</span>
+    </div>
+    <div class="bento-grid">
+
+      <div class="bento-card wide reveal">
+        <span class="bento-num">01</span>
+        <div class="bento-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <path d="M14 17.5h7M17.5 14v7"/>
+          </svg>
+        </div>
+        <div class="bento-name" data-i18n="f1_name">Track</div>
+        <div class="bento-tagline" data-i18n="f1_tagline">Every set, every rep</div>
+        <p class="bento-desc" data-i18n="f1_desc">Build routines, log sets with inline editing, and save your workout history with a single tap.</p>
+      </div>
+
+      <div class="bento-card reveal">
+        <span class="bento-num">02</span>
+        <div class="bento-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <div class="bento-name" data-i18n="f2_name">Analyze</div>
+        <div class="bento-tagline" data-i18n="f2_tagline">Understand your training</div>
+        <p class="bento-desc" data-i18n="f2_desc">Weekly volume, muscle balance, fatigue detection, and push/pull ratio — all in one dashboard.</p>
+      </div>
+
+      <div class="bento-card reveal">
+        <span class="bento-num">03</span>
+        <div class="bento-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+        </div>
+        <div class="bento-name" data-i18n="f3_name">PR Records</div>
+        <div class="bento-tagline" data-i18n="f3_tagline">Chase your best</div>
+        <p class="bento-desc" data-i18n="f3_desc">Personal records are tracked automatically across all exercises. Add manual records anytime.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download">
+    <div class="reveal">
+      <h2 class="dl-headline" data-i18n="dl_headline">Your training,<br>optimized.</h2>
+      <p class="dl-sub" data-i18n="dl_label">Get the app</p>
+      <a href="https://apps.apple.com/app/id0000000000" class="dl-btn" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        <span data-i18n="hero_cta">Download on the App Store</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <div class="contact-section reveal" id="contact">
+    <div class="contact-card">
+      <div class="contact-left">
+        <h3 data-i18n="contact_title">Get in touch</h3>
+        <p data-i18n="contact_sub">Questions or feedback? We'd love to hear from you.</p>
+      </div>
+      <a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#104;&#97;&#110;&#97;&#109;&#97;&#110;&#46;&#97;&#112;&#112;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;" class="contact-link">
+        &#104;&#97;&#110;&#97;&#109;&#97;&#110;&#46;&#97;&#112;&#112;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;
+      </a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-copy">&copy; 2026 HANAMAN</span>
+    <ul class="footer-links">
+      <li><a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#104;&#97;&#110;&#97;&#109;&#97;&#110;&#46;&#97;&#112;&#112;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;" data-i18n="footer_contact">Contact</a></li>
+      <li><a href="privacy.html" data-i18n="footer_privacy">Privacy Policy</a></li>
+      <li><a href="terms.html" data-i18n="footer_terms">Terms of Use</a></li>
+    </ul>
+  </footer>
+
+  <!-- Clickjacking defense -->
+  <script>if (window.top !== window.self) { window.top.location = window.self.location; }</script>
+
+  <!-- i18n + scroll animations -->
+  <script>
+    var translations = {
+      en: {
+        nav_features:   'Features',
+        nav_contact:    'Contact',
+        hero_label:     'Available on iOS',
+        hero_headline:  'Train smarter.<br>Track everything.',
+        hero_sub:       'A minimal workout tracker built for serious lifters. Record every set, track your PRs, and analyze your progress.',
+        hero_cta:       'Download on the App Store',
+        features_label: 'Features',
+        f1_name:        'Track',
+        f1_tagline:     'Every set, every rep',
+        f1_desc:        'Build routines, log sets with inline editing, and save your workout history with a single tap.',
+        f2_name:        'Analyze',
+        f2_tagline:     'Understand your training',
+        f2_desc:        'Weekly volume, muscle balance, fatigue detection, and push/pull ratio — all in one dashboard.',
+        f3_name:        'PR Records',
+        f3_tagline:     'Chase your best',
+        f3_desc:        'Personal records are tracked automatically across all exercises. Add manual records anytime.',
+        dl_label:       'Get the app',
+        dl_headline:    'Your training,<br>optimized.',
+        contact_title:  'Get in touch',
+        contact_sub:    "Questions or feedback? We'd love to hear from you.",
+        footer_contact: 'Contact',
+        footer_privacy: 'Privacy Policy',
+        footer_terms:   'Terms of Use',
+      },
+      ko: {
+        nav_features:   '기능',
+        nav_contact:    '문의',
+        hero_label:     'iOS 전용',
+        hero_headline:  '스마트한 훈련.<br>완벽한 기록.',
+        hero_sub:       '진지한 리프터를 위한 미니멀 운동 기록 앱. 모든 세트를 기록하고, PR을 추적하고, 진행 상황을 분석하세요.',
+        hero_cta:       'App Store에서 다운로드',
+        features_label: '기능',
+        f1_name:        '기록',
+        f1_tagline:     '모든 세트, 모든 횟수',
+        f1_desc:        '루틴을 만들고, 세트를 직접 편집하며 기록하고, 운동 기록을 저장하세요.',
+        f2_name:        '분석',
+        f2_tagline:     '내 훈련을 파악하세요',
+        f2_desc:        '주간 볼륨, 근육 밸런스, 피로도 감지, Push/Pull 비율 — 하나의 대시보드에서.',
+        f3_name:        'PR 기록',
+        f3_tagline:     '최고 기록을 추적하세요',
+        f3_desc:        '모든 운동의 개인 기록이 자동으로 추적돼요. 수동으로 추가할 수도 있어요.',
+        dl_label:       '앱 다운로드',
+        dl_headline:    '나의 훈련,<br>최적화.',
+        contact_title:  '문의하기',
+        contact_sub:    '궁금한 점이나 피드백이 있으신가요? 언제든지 연락해 주세요.',
+        footer_contact: '문의',
+        footer_privacy: '개인정보처리방침',
+        footer_terms:   '이용약관',
+      },
+      de: {
+        nav_features:   'Funktionen',
+        nav_contact:    'Kontakt',
+        hero_label:     'Verfügbar auf iOS',
+        hero_headline:  'Klug trainieren.<br>Alles erfassen.',
+        hero_sub:       'Ein minimalistischer Workout-Tracker für ernsthafte Lifter. Erfasse jede Serie, verfolge deine Bestleistungen und analysiere deinen Fortschritt.',
+        hero_cta:       'Im App Store laden',
+        features_label: 'Funktionen',
+        f1_name:        'Verfolgen',
+        f1_tagline:     'Jede Serie, jede Wiederholung',
+        f1_desc:        'Erstelle Routinen, erfasse Serien mit direkter Bearbeitung und speichere deinen Trainingsverlauf mit einem Tippen.',
+        f2_name:        'Analysieren',
+        f2_tagline:     'Verstehe dein Training',
+        f2_desc:        'Wochenvolumen, Muskelbalance, Müdigkeitserkennung und Push/Pull-Verhältnis – alles in einem Dashboard.',
+        f3_name:        'Bestleistungen',
+        f3_tagline:     'Jage deine Rekorde',
+        f3_desc:        'Persönliche Rekorde werden automatisch für alle Übungen verfolgt. Füge manuelle Einträge jederzeit hinzu.',
+        dl_label:       'App herunterladen',
+        dl_headline:    'Dein Training,<br>optimiert.',
+        contact_title:  'Kontakt aufnehmen',
+        contact_sub:    'Fragen oder Feedback? Wir freuen uns, von dir zu hören.',
+        footer_contact: 'Kontakt',
+        footer_privacy: 'Datenschutzrichtlinie',
+        footer_terms:   'Nutzungsbedingungen',
+      },
+      ja: {
+        nav_features:   '機能',
+        nav_contact:    'お問い合わせ',
+        hero_label:     'iOS専用',
+        hero_headline:  '賢く鍛えよう。<br>全てを記録。',
+        hero_sub:       '本気で鍛える人のためのミニマルなワークアウト記録アプリ。すべてのセットを記録し、PRを追跡し、進捗を分析しよう。',
+        hero_cta:       'App Storeでダウンロード',
+        features_label: '機能',
+        f1_name:        '記録',
+        f1_tagline:     'すべてのセット・レップ',
+        f1_desc:        'ルーティンを作成し、その場でセットを編集・記録し、ワンタップでトレーニング履歴を保存。',
+        f2_name:        '分析',
+        f2_tagline:     'トレーニングを理解する',
+        f2_desc:        '週間ボリューム、筋肉バランス、疲労検知、Push/Pull比率 — すべてを一つのダッシュボードで。',
+        f3_name:        'PRレコード',
+        f3_tagline:     '自己記録を追いかけよう',
+        f3_desc:        '全種目の自己記録が自動で追跡されます。手動でいつでも追加可能。',
+        dl_label:       'アプリをダウンロード',
+        dl_headline:    'トレーニング、<br>最適化。',
+        contact_title:  'お問い合わせ',
+        contact_sub:    'ご質問やフィードバックはお気軽にどうぞ。',
+        footer_contact: 'お問い合わせ',
+        footer_privacy: 'プライバシーポリシー',
+        footer_terms:   '利用規約',
+      },
+      es: {
+        nav_features:   'Funciones',
+        nav_contact:    'Contacto',
+        hero_label:     'Disponible en iOS',
+        hero_headline:  'Entrena mejor.<br>Registra todo.',
+        hero_sub:       'Un rastreador de entrenamiento minimalista para levantadores serios. Registra cada serie, sigue tus PRs y analiza tu progreso.',
+        hero_cta:       'Descargar en App Store',
+        features_label: 'Funciones',
+        f1_name:        'Registrar',
+        f1_tagline:     'Cada serie, cada repetición',
+        f1_desc:        'Crea rutinas, registra series con edición directa y guarda tu historial de entrenamiento con un toque.',
+        f2_name:        'Analizar',
+        f2_tagline:     'Entiende tu entrenamiento',
+        f2_desc:        'Volumen semanal, equilibrio muscular, detección de fatiga y ratio push/pull — todo en un panel.',
+        f3_name:        'Récords personales',
+        f3_tagline:     'Persigue tu mejor marca',
+        f3_desc:        'Los récords personales se registran automáticamente en todos los ejercicios. Añade registros manuales en cualquier momento.',
+        dl_label:       'Descarga la app',
+        dl_headline:    'Tu entrenamiento,<br>optimizado.',
+        contact_title:  'Contáctanos',
+        contact_sub:    '¿Preguntas o comentarios? Nos encantaría escucharte.',
+        footer_contact: 'Contacto',
+        footer_privacy: 'Política de privacidad',
+        footer_terms:   'Términos de uso',
+      },
+    };
+
+    var langOptions = [
+      { code: 'en', label: 'English'  },
+      { code: 'ko', label: '한국어'   },
+      { code: 'de', label: 'Deutsch'  },
+      { code: 'ja', label: '日本語'   },
+      { code: 'es', label: 'Español'  },
+    ];
+
+    var currentLang = 'en';
+    var dropdownOpen = false;
+
+    function applyLang(lang) {
+      currentLang = lang;
+      var t = translations[lang];
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        if (t[key] !== undefined) el.innerHTML = t[key];
+      });
+      var cur = langOptions.find(function(o) { return o.code === lang; });
+      document.getElementById('langLabel').textContent = cur ? cur.label : lang;
+      document.querySelectorAll('.lang-option').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      localStorage.setItem('hanaman-lang', lang);
+    }
+
+    function buildDropdown() {
+      var dd = document.getElementById('langDropdown');
+      dd.innerHTML = '';
+      langOptions.forEach(function(opt) {
+        var btn = document.createElement('button');
+        btn.className = 'lang-option';
+        btn.dataset.lang = opt.code;
+        btn.innerHTML =
+          '<svg class="check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6 4.5,9.5 11,2.5"/></svg>' +
+          opt.label;
+        btn.onclick = function() { applyLang(opt.code); closeDropdown(); };
+        dd.appendChild(btn);
+      });
+    }
+
+    function toggleDropdown() { dropdownOpen ? closeDropdown() : openDropdown(); }
+    function openDropdown() {
+      dropdownOpen = true;
+      document.getElementById('langBtn').classList.add('open');
+      document.getElementById('langDropdown').classList.add('open');
+    }
+    function closeDropdown() {
+      dropdownOpen = false;
+      document.getElementById('langBtn').classList.remove('open');
+      document.getElementById('langDropdown').classList.remove('open');
+    }
+
+    document.addEventListener('click', function(e) {
+      var sel = document.getElementById('langSelector');
+      if (sel && !sel.contains(e.target)) closeDropdown();
+    });
+
+    /* Scroll reveal (IntersectionObserver) */
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(function(el) {
+      observer.observe(el);
+    });
+
+    /* Init i18n */
+    (function() {
+      buildDropdown();
+      var saved = localStorage.getItem('hanaman-lang');
+      applyLang(saved || 'en');
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — HANAMAN</title>
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="referrer" content="strict-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #0A0A0A;
+      --surface:      #111111;
+      --surface-high: #191919;
+      --surface-top:  #1F1F1F;
+      --text:         #F5F5F5;
+      --text-secondary: rgba(245,245,245,0.55);
+      --text-tertiary:  rgba(245,245,245,0.30);
+      --body:         rgba(245,245,245,0.75);
+      --border:       rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --radius-sm:    8px;
+      --radius-md:    14px;
+      --radius-lg:    20px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 12px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: calc(100% - 32px);
+      max-width: 720px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(17,17,17,0.65);
+      backdrop-filter: blur(24px) saturate(1.4);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Language selector */
+    .lang-selector { position: relative; display: flex; align-items: center; }
+
+    .lang-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: color 0.15s;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .lang-btn:hover, .lang-btn.open { color: var(--text); }
+
+    #langLabel { display: inline-block; min-width: 44px; }
+
+    .lang-btn svg.globe {
+      width: 13px; height: 13px;
+      fill: none; stroke: currentColor; stroke-width: 1.3;
+      flex-shrink: 0;
+    }
+
+    .lang-chevron {
+      width: 10px; height: 10px;
+      fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .lang-btn.open .lang-chevron { transform: rotate(180deg); }
+
+    .lang-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 140px;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.3);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+      transform-origin: top right;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+    }
+
+    .lang-dropdown.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .lang-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 16px;
+      background: none;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.1s, color 0.1s;
+    }
+
+    .lang-option:hover { background: var(--surface-top); color: var(--text); }
+    .lang-option.active { color: var(--text); font-weight: 600; }
+
+    .lang-option .check {
+      width: 10px; flex-shrink: 0; opacity: 0; margin-left: auto;
+    }
+    .lang-option.active .check { opacity: 1; }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-back:hover { color: var(--text); }
+
+    .nav-back svg {
+      width: 14px; height: 14px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ── PAGE ── */
+    .page-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 96px 24px 120px;
+    }
+
+    .page-header {
+      margin-bottom: 56px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .page-meta { display: flex; flex-direction: column; gap: 4px; }
+
+    .page-meta span {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .page-meta a { color: var(--text); text-decoration: none; }
+    .page-meta a:hover { text-decoration: underline; }
+
+    .doc-section {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-section:last-of-type { border-bottom: none; }
+
+    .section-num {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    p {
+      font-size: 0.9rem;
+      color: var(--body);
+      line-height: 1.8;
+      margin-bottom: 10px;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    ul {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    li {
+      font-size: 0.9rem;
+      color: var(--body);
+      line-height: 1.7;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0.65em;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+    }
+
+    a { color: var(--text); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .contact-card {
+      margin-top: 48px;
+      padding: 28px 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .contact-card-text p { font-size: 0.85rem; color: var(--text-secondary); margin: 0; }
+
+    .contact-card-text strong {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .contact-card-link {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      white-space: nowrap;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .contact-card-link:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-high);
+      text-decoration: none;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-copy { font-size: 0.75rem; color: var(--text-tertiary); }
+    .footer-links { display: flex; flex-direction: row; gap: 24px; list-style: none; margin: 0; }
+    .footer-links li { padding-left: 0; }
+    .footer-links li::before { display: none; }
+    .footer-links a {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    .lang-content { display: none; }
+    .lang-content.active { display: block; }
+
+    @media (max-width: 600px) {
+      nav { width: calc(100% - 24px); top: 8px; padding: 0 18px; height: 46px; }
+      .page-wrap { padding-top: 76px; }
+      footer {
+        padding: 28px 24px 40px;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+      .contact-card { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-logo">HANAMAN</a>
+    <div class="nav-right">
+      <div class="lang-selector" id="langSelector">
+        <button class="lang-btn" id="langBtn" onclick="toggleDropdown()">
+          <svg class="globe" viewBox="0 0 16 16" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="8" r="6.2"/>
+            <ellipse cx="8" cy="8" rx="2.6" ry="6.2"/>
+            <line x1="1.8" y1="8" x2="14.2" y2="8"/>
+            <path d="M2.4 5.4h11.2M2.4 10.6h11.2"/>
+          </svg>
+          <span id="langLabel"></span>
+          <svg class="lang-chevron" viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg>
+        </button>
+        <div class="lang-dropdown" id="langDropdown"></div>
+      </div>
+      <a href="index.html" class="nav-back" id="navBack">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        <span id="navBackLabel">Home</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <!-- ── English ── -->
+    <div id="content-en" class="lang-content">
+      <div class="page-header">
+        <p class="page-tag">Legal</p>
+        <h1 class="page-title">Privacy Policy</h1>
+        <div class="page-meta">
+          <span>Effective date: October 29, 2026</span>
+          <span>Operator: Kang Chan</span>
+          <span>Contact: <a href="mailto:hanaman.app@gmail.com">hanaman.app@gmail.com</a></span>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">01</p>
+        <h2>Information We Collect</h2>
+        <p>HANAMAN stores all data locally on your device. No personal information is transmitted to external servers.</p>
+        <p>Information stored on your device while using the app:</p>
+        <ul>
+          <li>Workout routines, sets, weights, and reps you enter</li>
+          <li>Workout history and session records</li>
+          <li>Personal record (PR) data</li>
+          <li>Profile name and photo you set</li>
+          <li>App preferences (units, language, etc.)</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">02</p>
+        <h2>Sign in with Apple</h2>
+        <p>HANAMAN uses Sign in with Apple as an access gate to the app. Your Apple account details are not stored on any server — only the authentication result is saved locally on your device.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">03</p>
+        <h2>Camera and Photo Library Access</h2>
+        <p>Camera or photo library access is requested only when you set a profile photo. The selected image is stored on your device only and is never transmitted externally.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">04</p>
+        <h2>Third-Party Data Sharing</h2>
+        <p>HANAMAN does not share or sell your data to any third parties.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">05</p>
+        <h2>Data Deletion</h2>
+        <p>You can delete all your data at any time via Settings &rarr; "Delete All Data" inside the app. Uninstalling the app from your device will also permanently remove all associated data.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">06</p>
+        <h2>Children's Privacy</h2>
+        <p>HANAMAN does not knowingly collect personal information from children under the age of 14.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">07</p>
+        <h2>Changes to This Policy</h2>
+        <p>If this policy is updated, we will notify users via an app update or on this page.</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-card-text">
+          <strong>Contact Us</strong>
+          <p>Operator: Kang Chan</p>
+        </div>
+        <a href="mailto:hanaman.app@gmail.com" class="contact-card-link">hanaman.app@gmail.com</a>
+      </div>
+    </div>
+
+    <!-- ── 한국어 ── -->
+    <div id="content-ko" class="lang-content">
+      <div class="page-header">
+        <p class="page-tag">Legal</p>
+        <h1 class="page-title">개인정보처리방침</h1>
+        <div class="page-meta">
+          <span>시행일: 2026년 10월 29일</span>
+          <span>운영자: 강찬 (Kang Chan)</span>
+          <span>문의: <a href="mailto:hanaman.app@gmail.com">hanaman.app@gmail.com</a></span>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">01</p>
+        <h2>수집하는 개인정보 항목</h2>
+        <p>HANAMAN은 모든 데이터를 사용자의 기기에 로컬로 저장합니다. 외부 서버로 전송되는 개인정보는 없습니다.</p>
+        <p>앱 사용 시 기기 내에 저장되는 정보:</p>
+        <ul>
+          <li>사용자가 직접 입력한 운동 루틴, 세트, 무게, 횟수 데이터</li>
+          <li>운동 기록 및 히스토리</li>
+          <li>개인 기록(PR) 데이터</li>
+          <li>사용자가 직접 설정한 프로필 이름 및 사진</li>
+          <li>앱 설정값 (단위, 언어 등)</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">02</p>
+        <h2>Sign in with Apple</h2>
+        <p>HANAMAN은 Apple 로그인을 앱 접근 게이트로 사용합니다. Apple 계정 정보는 서버에 저장되지 않으며, 인증 성공 여부만 기기 내에 보관됩니다.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">03</p>
+        <h2>카메라 및 사진첩 접근</h2>
+        <p>프로필 사진 설정 시에만 카메라 또는 사진첩에 접근합니다. 선택한 이미지는 기기 내에만 저장되며 외부로 전송되지 않습니다.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">04</p>
+        <h2>제3자 데이터 제공</h2>
+        <p>HANAMAN은 사용자 데이터를 제3자에게 제공하거나 판매하지 않습니다.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">05</p>
+        <h2>데이터 삭제</h2>
+        <p>앱 내 설정 &rarr; "Delete All Data"를 통해 모든 데이터를 즉시 삭제할 수 있습니다. 또한 기기에서 앱을 삭제하면 모든 데이터가 함께 삭제됩니다.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">06</p>
+        <h2>아동 개인정보 보호</h2>
+        <p>HANAMAN은 만 14세 미만 아동의 개인정보를 의도적으로 수집하지 않습니다.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">07</p>
+        <h2>개인정보처리방침 변경</h2>
+        <p>본 방침이 변경될 경우 앱 업데이트 또는 이 웹페이지를 통해 공지합니다.</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-card-text">
+          <strong>문의하기</strong>
+          <p>운영자: 강찬 (Kang Chan)</p>
+        </div>
+        <a href="mailto:hanaman.app@gmail.com" class="contact-card-link">hanaman.app@gmail.com</a>
+      </div>
+    </div>
+
+    <!-- ── Deutsch ── -->
+    <div id="content-de" class="lang-content">
+      <div class="page-header">
+        <p class="page-tag">Rechtliches</p>
+        <h1 class="page-title">Datenschutzrichtlinie</h1>
+        <div class="page-meta">
+          <span>Gültig ab: 29. Oktober 2026</span>
+          <span>Betreiber: Kang Chan</span>
+          <span>Kontakt: <a href="mailto:hanaman.app@gmail.com">hanaman.app@gmail.com</a></span>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">01</p>
+        <h2>Erhobene Daten</h2>
+        <p>HANAMAN speichert alle Daten lokal auf Ihrem Gerät. Es werden keine personenbezogenen Daten an externe Server übermittelt.</p>
+        <p>Auf Ihrem Gerät gespeicherte Informationen:</p>
+        <ul>
+          <li>Von Ihnen eingegebene Trainingsroutinen, Serien, Gewichte und Wiederholungen</li>
+          <li>Trainingshistorie und Sitzungsaufzeichnungen</li>
+          <li>Persönliche Bestleistungen (PR-Daten)</li>
+          <li>Von Ihnen festgelegter Profilname und Foto</li>
+          <li>App-Einstellungen (Einheiten, Sprache usw.)</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">02</p>
+        <h2>Sign in with Apple</h2>
+        <p>HANAMAN verwendet „Mit Apple anmelden" als Zugangstor zur App. Ihre Apple-Kontodaten werden auf keinem Server gespeichert — nur das Authentifizierungsergebnis wird lokal auf Ihrem Gerät gesichert.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">03</p>
+        <h2>Kamera- und Fotomediathek-Zugriff</h2>
+        <p>Der Zugriff auf Kamera oder Fotomediathek wird nur angefordert, wenn Sie ein Profilfoto festlegen. Das ausgewählte Bild wird nur auf Ihrem Gerät gespeichert und niemals extern übertragen.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">04</p>
+        <h2>Datenweitergabe an Dritte</h2>
+        <p>HANAMAN gibt Ihre Daten nicht an Dritte weiter und verkauft sie nicht.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">05</p>
+        <h2>Datenlöschung</h2>
+        <p>Sie können alle Ihre Daten jederzeit über Einstellungen &rarr; „Delete All Data" in der App löschen. Durch das Deinstallieren der App werden ebenfalls alle zugehörigen Daten dauerhaft entfernt.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">06</p>
+        <h2>Datenschutz für Kinder</h2>
+        <p>HANAMAN erhebt wissentlich keine personenbezogenen Daten von Kindern unter 14 Jahren.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">07</p>
+        <h2>Änderungen dieser Richtlinie</h2>
+        <p>Bei Aktualisierungen dieser Richtlinie werden die Nutzer über ein App-Update oder auf dieser Seite informiert.</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-card-text">
+          <strong>Kontakt aufnehmen</strong>
+          <p>Betreiber: Kang Chan</p>
+        </div>
+        <a href="mailto:hanaman.app@gmail.com" class="contact-card-link">hanaman.app@gmail.com</a>
+      </div>
+    </div>
+
+    <!-- ── 日本語 ── -->
+    <div id="content-ja" class="lang-content">
+      <div class="page-header">
+        <p class="page-tag">法的事項</p>
+        <h1 class="page-title">プライバシーポリシー</h1>
+        <div class="page-meta">
+          <span>施行日: 2026年10月29日</span>
+          <span>運営者: Kang Chan（カン・チャン）</span>
+          <span>お問い合わせ: <a href="mailto:hanaman.app@gmail.com">hanaman.app@gmail.com</a></span>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">01</p>
+        <h2>収集する情報</h2>
+        <p>HANAMANはすべてのデータをお使いの端末にローカル保存します。個人情報が外部サーバーに送信されることはありません。</p>
+        <p>アプリ使用時に端末内に保存される情報:</p>
+        <ul>
+          <li>ユーザーが入力したトレーニングルーティン、セット、重量、回数データ</li>
+          <li>トレーニング履歴およびセッション記録</li>
+          <li>自己記録（PR）データ</li>
+          <li>ユーザーが設定したプロフィール名および写真</li>
+          <li>アプリ設定（単位、言語など）</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">02</p>
+        <h2>Appleでサインイン</h2>
+        <p>HANAMANはAppleでサインインをアプリへのアクセスゲートとして使用しています。Appleアカウント情報はサーバーに保存されず、認証結果のみが端末内にローカル保存されます。</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">03</p>
+        <h2>カメラおよび写真ライブラリへのアクセス</h2>
+        <p>カメラまたは写真ライブラリへのアクセスは、プロフィール写真の設定時にのみ要求されます。選択された画像は端末内にのみ保存され、外部に送信されることはありません。</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">04</p>
+        <h2>第三者へのデータ提供</h2>
+        <p>HANAMANはユーザーのデータを第三者に提供または販売しません。</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">05</p>
+        <h2>データの削除</h2>
+        <p>アプリ内の設定 &rarr;「Delete All Data」からいつでもすべてのデータを削除できます。端末からアプリを削除した場合も、すべてのデータが完全に削除されます。</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">06</p>
+        <h2>児童のプライバシー</h2>
+        <p>HANAMANは14歳未満の児童から意図的に個人情報を収集することはありません。</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">07</p>
+        <h2>本ポリシーの変更</h2>
+        <p>本ポリシーが更新された場合、アプリのアップデートまたは本ページを通じてお知らせいたします。</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-card-text">
+          <strong>お問い合わせ</strong>
+          <p>運営者: Kang Chan（カン・チャン）</p>
+        </div>
+        <a href="mailto:hanaman.app@gmail.com" class="contact-card-link">hanaman.app@gmail.com</a>
+      </div>
+    </div>
+
+    <!-- ── Español ── -->
+    <div id="content-es" class="lang-content">
+      <div class="page-header">
+        <p class="page-tag">Legal</p>
+        <h1 class="page-title">Política de privacidad</h1>
+        <div class="page-meta">
+          <span>Fecha de vigencia: 29 de octubre de 2026</span>
+          <span>Operador: Kang Chan</span>
+          <span>Contacto: <a href="mailto:hanaman.app@gmail.com">hanaman.app@gmail.com</a></span>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">01</p>
+        <h2>Información que recopilamos</h2>
+        <p>HANAMAN almacena todos los datos localmente en tu dispositivo. No se transmite ninguna información personal a servidores externos.</p>
+        <p>Información almacenada en tu dispositivo al usar la app:</p>
+        <ul>
+          <li>Rutinas de entrenamiento, series, pesos y repeticiones que introduces</li>
+          <li>Historial de entrenamientos y registros de sesiones</li>
+          <li>Datos de récords personales (PR)</li>
+          <li>Nombre de perfil y foto que configures</li>
+          <li>Preferencias de la app (unidades, idioma, etc.)</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">02</p>
+        <h2>Iniciar sesión con Apple</h2>
+        <p>HANAMAN utiliza Iniciar sesión con Apple como puerta de acceso a la app. Los datos de tu cuenta de Apple no se almacenan en ningún servidor — solo el resultado de autenticación se guarda localmente en tu dispositivo.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">03</p>
+        <h2>Acceso a la cámara y biblioteca de fotos</h2>
+        <p>El acceso a la cámara o biblioteca de fotos se solicita únicamente al configurar una foto de perfil. La imagen seleccionada se almacena solo en tu dispositivo y nunca se transmite externamente.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">04</p>
+        <h2>Compartir datos con terceros</h2>
+        <p>HANAMAN no comparte ni vende tus datos a terceros.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">05</p>
+        <h2>Eliminación de datos</h2>
+        <p>Puedes eliminar todos tus datos en cualquier momento desde Ajustes &rarr; "Delete All Data" dentro de la app. Desinstalar la app de tu dispositivo también eliminará permanentemente todos los datos asociados.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">06</p>
+        <h2>Privacidad infantil</h2>
+        <p>HANAMAN no recopila intencionalmente información personal de menores de 14 años.</p>
+      </div>
+
+      <div class="doc-section">
+        <p class="section-num">07</p>
+        <h2>Cambios en esta política</h2>
+        <p>Si esta política se actualiza, notificaremos a los usuarios mediante una actualización de la app o en esta página.</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-card-text">
+          <strong>Contáctanos</strong>
+          <p>Operador: Kang Chan</p>
+        </div>
+        <a href="mailto:hanaman.app@gmail.com" class="contact-card-link">hanaman.app@gmail.com</a>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span class="footer-copy">&copy; 2026 HANAMAN</span>
+    <ul class="footer-links">
+      <li><a href="mailto:hanaman.app@gmail.com" id="footerContact">Contact</a></li>
+      <li><a href="terms.html" id="footerTerms">Terms of Use</a></li>
+    </ul>
+  </footer>
+
+  <script>
+    var langOptions = [
+      { code: 'en', label: 'English'  },
+      { code: 'ko', label: '한국어'   },
+      { code: 'de', label: 'Deutsch'  },
+      { code: 'ja', label: '日本語'   },
+      { code: 'es', label: 'Español'  },
+    ];
+
+    var footerLabels = {
+      en: { contact: 'Contact', privacy: 'Privacy Policy', terms: 'Terms of Use', back: 'Home' },
+      ko: { contact: '문의', privacy: '개인정보처리방침', terms: '이용약관', back: '홈으로' },
+      de: { contact: 'Kontakt', privacy: 'Datenschutzrichtlinie', terms: 'Nutzungsbedingungen', back: 'Startseite' },
+      ja: { contact: 'お問い合わせ', privacy: 'プライバシーポリシー', terms: '利用規約', back: 'ホーム' },
+      es: { contact: 'Contacto', privacy: 'Política de privacidad', terms: 'Términos de uso', back: 'Inicio' },
+    };
+
+    var currentLang = 'en';
+    var dropdownOpen = false;
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('.lang-content').forEach(function(el) {
+        el.classList.toggle('active', el.id === 'content-' + lang);
+      });
+      var cur = langOptions.find(function(o) { return o.code === lang; });
+      document.getElementById('langLabel').textContent = cur ? cur.label : lang;
+      document.querySelectorAll('.lang-option').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      var fl = footerLabels[lang] || footerLabels.en;
+      document.getElementById('footerContact').textContent = fl.contact;
+      document.getElementById('footerTerms').textContent = fl.terms;
+      document.getElementById('navBackLabel').textContent = fl.back;
+      localStorage.setItem('hanaman-lang', lang);
+    }
+
+    function buildDropdown() {
+      var dd = document.getElementById('langDropdown');
+      dd.innerHTML = '';
+      langOptions.forEach(function(opt) {
+        var btn = document.createElement('button');
+        btn.className = 'lang-option';
+        btn.dataset.lang = opt.code;
+        btn.innerHTML =
+          '<svg class="check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6 4.5,9.5 11,2.5"/></svg>' +
+          opt.label;
+        btn.onclick = function() { applyLang(opt.code); closeDropdown(); };
+        dd.appendChild(btn);
+      });
+    }
+
+    function toggleDropdown() { dropdownOpen ? closeDropdown() : openDropdown(); }
+    function openDropdown() {
+      dropdownOpen = true;
+      document.getElementById('langBtn').classList.add('open');
+      document.getElementById('langDropdown').classList.add('open');
+    }
+    function closeDropdown() {
+      dropdownOpen = false;
+      document.getElementById('langBtn').classList.remove('open');
+      document.getElementById('langDropdown').classList.remove('open');
+    }
+
+    document.addEventListener('click', function(e) {
+      var sel = document.getElementById('langSelector');
+      if (sel && !sel.contains(e.target)) closeDropdown();
+    });
+
+    (function() {
+      buildDropdown();
+      var saved = localStorage.getItem('hanaman-lang');
+      applyLang(saved || 'en');
+    })();
+  </script>
+
+</body>
+</html>
